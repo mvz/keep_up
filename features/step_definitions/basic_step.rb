@@ -10,10 +10,9 @@ Given "a Gemfile.lock specifying:" do |string|
   write_file "Gemfile.lock", string
 end
 
-Given(
-  "a gemspec for {string} depending on {string} at version {string}"
-) do |gemname, depname, depversion|
-  write_gemspec gemname, "0.0.1", depname => depversion
+Given "a gemspec for {string} depending on {string} at version {string}" do |name, dep, ver|
+  @gemspec_name = name
+  write_gemspec @gemspec_name, "0.0.1", dep => ver
 end
 
 Given "the following remote gems:" do |table|
@@ -51,14 +50,13 @@ When "I commit the changes without updating the bundle" do
   run_command_and_stop "git commit -am 'YOLO!'"
 end
 
-Then(
-  "the gemspec for {string} should depend on {string} at version {string}"
-) do |gemname, depname, depversion|
-  depversion = "= #{depversion}" unless /^[~<>=]/.match?(depversion)
+Then "the gemspec should depend on {string} at version {string}" do |dep, ver|
+  ver = "= #{ver}" unless /^[~<>=]/.match?(ver)
   matcher = /
     s.add_runtime_dependency\(
-    %q<#{Regexp.escape depname}>(.freeze)?,         # Matches the dependency name
-    \ \["#{Regexp.escape depversion}"(.freeze)?\]   # Matches the dependency version
+    (%q<|")#{Regexp.escape dep}(>|")(.freeze)?, # Matches the dependency name
+    \ \["#{Regexp.escape ver}"(.freeze)?\]      # Matches the dependency version
     \)/x
-  expect("#{gemname}.gemspec").to have_file_content matcher
+
+  expect("#{@gemspec_name}.gemspec").to have_file_content matcher
 end

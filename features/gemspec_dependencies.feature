@@ -27,7 +27,7 @@ Feature: Gemspec dependencies
       Updating foo
       Updated foo to 1.0.1
       """
-    And the gemspec for "bar" should depend on "foo" at version "1.0.1"
+    And the gemspec should depend on "foo" at version "1.0.1"
     And the file "Gemfile.lock" should contain:
       """
       foo (1.0.1)

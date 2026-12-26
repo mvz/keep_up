@@ -27,7 +27,7 @@ Feature: Matching specificity correctly
       Updating foo
       Updated foo to 2.1.1
       """
-    And the gemspec for "bar" should depend on "foo" at version "~> 2.1"
+    And the gemspec should depend on "foo" at version "~> 2.1"
     And the file "Gemfile.lock" should contain:
       """
       foo (2.1.1)
